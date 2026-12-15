@@ -10,5 +10,5 @@ cmake --build build
 ## Ejecutar
 ```bash
 cd py
-python compare.py
+python order.py
 ```
