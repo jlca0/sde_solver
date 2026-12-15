@@ -73,7 +73,7 @@ class EulerMaruyama {
             trayectoria.resize(pasos + 1);
         }
 
-        std::vector<double> getdeac_trayectoria() const {
+        std::vector<double> get_trayectoria() const {
             return trayectoria;
         }
 

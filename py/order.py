@@ -1,3 +1,5 @@
+from time import perf_counter
+
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -16,10 +18,14 @@ for k in range(n_realizaciones):
 
 
 print('---Orden de Euler-Maruyama--- \n')
+
+def mu(t,x): return x
+def sigma(t,x): return 0.5 * x
+
 malla = [125,250,500,1000]
-mu      = lambda t, x:  x
-sigma   = lambda t, x: 0.5 * x
 error0 = 1
+t_inicial = perf_counter()
+
 for n_pasos in malla:  # Refinamiento
     error1 = 0
     for k in range(n_realizaciones):  # Montecarlo
@@ -33,14 +39,21 @@ for n_pasos in malla:  # Refinamiento
     else:
         print('El orden es: ---')
     error0 = error1
+
+t_final = perf_counter()
+print(f'Tiempo en CPU: {t_final-t_inicial:.4f} s.')
 print('\n')   
 
 print('---Orden de Milstein--- \n')
+
+def mu(t,x):  return x
+def sigma(t,x): return 0.5 * x
+def sigmax(t, x): return 0.5
+
 malla = [125,250,500,1000]
-mu      = lambda t, x:  x
-sigma   = lambda t, x: 0.5 * x
-sigmax   = lambda t, x: 0.5
 error0 = 1
+t_inicial = perf_counter()
+
 for n_pasos in malla:  # Refinamiento 
     error1 = 0
     for k in range(n_realizaciones):  # Montecarlo
@@ -54,4 +67,7 @@ for n_pasos in malla:  # Refinamiento
     else:
         print('El orden es: ---')
     error0 = error1
+
+t_final = perf_counter()
+print(f'Tiempo en CPU: {t_final-t_inicial:.4f} s.')
 print('\n')    
