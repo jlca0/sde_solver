@@ -10,8 +10,10 @@ endif()
 
 find_package(Python REQUIRED COMPONENTS Interpreter Development)
 find_package(pybind11 CONFIG REQUIRED)
+find_package(OpenMP REQUIRED)
 
 pybind11_add_module(sde cpp/main.cpp)
+target_link_libraries(sde PRIVATE OpenMP::OpenMP_CXX)
 
 set_target_properties(sde PROPERTIES
   LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/py

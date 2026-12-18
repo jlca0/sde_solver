@@ -2,8 +2,12 @@
 #include <vector>
 #include <cmath>
 #include <random>
+#include <cstdint>
 #include <functional>
 #include <stdexcept>
+#include <omp.h>
+
+using Func2D = double (*)(double, double);
 
 class BrownianPath {
     public:
@@ -101,6 +105,39 @@ class EulerMaruyama {
                 trayectoria[i+1] = trayectoria[i] + mu(t_i, trayectoria[i]) * dt + sigma(t_i, trayectoria[i]) * dW;
             }
         }
+
+        std::vector<std::vector<double>> solve_mc(
+                double X0,
+                double T,
+                Func2D mu,
+                Func2D sigma,
+                const std::vector<BrownianPath>& W_batch) const {
+
+            int pasos_trayectoria = static_cast<int>(trayectoria.size()) - 1;
+            int n_realizaciones = static_cast<int>(W_batch.size());
+            double dt = T / pasos_trayectoria;
+
+            std::vector<std::vector<double>> trayectorias(
+                n_realizaciones, std::vector<double>(pasos_trayectoria + 1));
+
+            #pragma omp parallel for schedule(static)
+            for (int k = 0; k < n_realizaciones; ++k) {
+                const auto& W = W_batch[k];
+                int pasos_camino = static_cast<int>(W.camino.size()) - 1;
+                int inc = pasos_camino / pasos_trayectoria;
+                auto& trayectoria = trayectorias[k];
+                trayectoria[0] = X0;
+
+                for (int i = 0; i < pasos_trayectoria; ++i) {
+                    double t_i = i * dt;
+                    double dW = W.camino[(i + 1) * inc] - W.camino[i * inc];
+                    double x_i = trayectoria[i];
+                    trayectoria[i + 1] = x_i + mu(t_i, x_i) * dt + sigma(t_i, x_i) * dW;
+                }
+            }
+
+            return trayectorias;
+        }
 };
 
 class Milstein {
@@ -142,4 +179,44 @@ class Milstein {
                 trayectoria[i+1] = trayectoria[i] + mu(t_i, trayectoria[i]) * dt + sigma(t_i, trayectoria[i]) * dW + 0.5 * sigma(t_i, trayectoria[i]) * sigma_x(t_i, trayectoria[i]) * (dW*dW - dt);
             }
         }
+
+        std::vector<std::vector<double>> solve_mc(
+            double X0,
+            double T,
+            Func2D mu,
+            Func2D sigma,
+            Func2D sigma_x,
+            const std::vector<BrownianPath>& W_batch) const {
+
+        int pasos_trayectoria = static_cast<int>(trayectoria.size()) - 1;
+        int n_realizaciones = static_cast<int>(W_batch.size());
+        double dt = T / pasos_trayectoria;
+
+        std::vector<std::vector<double>> trayectorias(
+            n_realizaciones, std::vector<double>(pasos_trayectoria + 1));
+
+        #pragma omp parallel for schedule(static)
+        for (int k = 0; k < n_realizaciones; ++k) {
+            const auto& W = W_batch[k];
+            int pasos_camino = static_cast<int>(W.camino.size()) - 1;
+            int inc = pasos_camino / pasos_trayectoria;
+            auto& trayectoria = trayectorias[k];
+            trayectoria[0] = X0;
+
+            for (int i = 0; i < pasos_trayectoria; ++i) {
+                double t_i = i * dt;
+                double dW = W.camino[(i + 1) * inc] - W.camino[i * inc];
+                double x_i = trayectoria[i];
+                double s_i = sigma(t_i, x_i);
+                double sx_i = sigma_x(t_i, x_i);
+
+                trayectoria[i + 1] = x_i
+                    + mu(t_i, x_i) * dt
+                    + s_i * dW
+                    + 0.5 * s_i * sx_i * (dW * dW - dt);
+            }
+        }
+
+        return trayectorias;
+    }
 };
