@@ -4,7 +4,7 @@
 ```bash
 pip install -r requirements.txt
 # macOS (AppleClang): brew install libomp
-cmake -S . -B build -Dpybind11_DIR=$(python -m pybind11 --cmakedir)
+cmake -S . -B build -DPython_EXECUTABLE=$(which python) -Dpybind11_DIR=$(python -m pybind11 --cmakedir)
 cmake --build build
 ```
 
