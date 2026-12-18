@@ -24,8 +24,6 @@ if(NOT DEFINED pybind11_DIR AND DEFINED Python_EXECUTABLE)
 endif()
 
 find_package(pybind11 CONFIG REQUIRED)
-<<<<<<< HEAD
-=======
 
 # En macOS con AppleClang, intenta localizar libomp de Homebrew automáticamente
 if(APPLE AND CMAKE_CXX_COMPILER_ID MATCHES "AppleClang")
@@ -46,7 +44,6 @@ if(APPLE AND CMAKE_CXX_COMPILER_ID MATCHES "AppleClang")
 endif()
 
 find_package(OpenMP REQUIRED)
->>>>>>> 5758cd1 (build: autodetectar pybind11 y libomp en macOS en CMakeLists.txt)
 
 pybind11_add_module(sde cpp/main.cpp)
 
