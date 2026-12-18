@@ -24,6 +24,8 @@ venv/
 .DS_Store
 .vscode/
 .idea/
-py/cartera.ipynb
 doc.md
-py/FT.numbers
+.env
+
+#Experimentos
+scratch/
